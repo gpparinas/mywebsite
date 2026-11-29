@@ -1,0 +1,12 @@
+{
+  // Wrangler config: the Worker's name, entry file, and runtime version.
+  "name": "resume-worker",
+  "main": "src/index.js",
+  "compatibility_date": "2025-11-01",
+  // Publish on <name>.<your-subdomain>.workers.dev
+  "workers_dev": true,
+  // Keep Worker logs so they show in the dashboard as well as `wrangler tail`.
+  "observability": { "enabled": true }
+  // GOATCOUNTER_TOKEN is a secret: it is NOT stored here. It is set with `wrangler secret put`
+  // or the Cloudflare dashboard.
+}
