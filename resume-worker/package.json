@@ -1,0 +1,11 @@
+{
+  "name": "resume-worker",
+  "private": true,
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "tail": "wrangler tail resume-worker"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}
