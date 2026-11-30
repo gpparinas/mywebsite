@@ -15,16 +15,16 @@ SITE = "https://gpparinas.github.io/mywebsite/"
 
 INK, MUTED, LINE = HexColor("#1d1d1f"), HexColor("#55555a"), HexColor("#d2d2d7")
 
-base = dict(fontName="Helvetica", fontSize=9.2, leading=12.4, textColor=INK, alignment=TA_LEFT)
+base = dict(fontName="Helvetica", fontSize=9.2, leading=12.0, textColor=INK, alignment=TA_LEFT)
 S = {
     "name":    ParagraphStyle("name", **{**base, "fontName": "Helvetica-Bold", "fontSize": 19, "leading": 23}),
     "role":    ParagraphStyle("role", **{**base, "fontName": "Helvetica-Bold", "fontSize": 10.5, "leading": 14}),
     "contact": ParagraphStyle("contact", **{**base, "textColor": MUTED}),
     "body":    ParagraphStyle("body", **base),
     "h":       ParagraphStyle("h", **{**base, "fontName": "Helvetica-Bold", "fontSize": 10.5, "leading": 13,
-                                      "spaceBefore": 11, "spaceAfter": 2}),
+                                      "spaceBefore": 9, "spaceAfter": 2}),
     "sub":     ParagraphStyle("sub", **{**base, "fontName": "Helvetica-Bold", "spaceBefore": 4, "spaceAfter": 1}),
-    "job":     ParagraphStyle("job", **{**base, "fontName": "Helvetica-Bold", "fontSize": 9.8, "spaceBefore": 7}),
+    "job":     ParagraphStyle("job", **{**base, "fontName": "Helvetica-Bold", "fontSize": 9.8, "spaceBefore": 6}),
     "meta":    ParagraphStyle("meta", **{**base, "textColor": MUTED}),
     "bullet":  ParagraphStyle("bullet", **{**base, "leftIndent": 11, "bulletIndent": 1, "spaceBefore": 1.5}),
     "note":    ParagraphStyle("note", **{**base, "textColor": MUTED, "spaceBefore": 1.5}),
@@ -45,6 +45,8 @@ def bullets(items):
 
 
 def job(title, org, period, points=None, note=None):
+    # non-breaking spaces keep a date range on one line, so ATS parsers never see "February 2026 –" / "Present"
+    period = period.replace(" ", "&nbsp;")
     head = [Paragraph(title, S["job"]), Paragraph(f"{org} &nbsp;|&nbsp; {period}", S["meta"])]
     body = bullets(points) if points else [Paragraph(note, S["note"])]
     # keep the heading with its first line so a role never starts at the very bottom of a page
@@ -73,13 +75,14 @@ story = [
 story += section("Skills")
 story += bullets([
     "<b>System Administration &amp; Cloud:</b> Windows Server, Active Directory, Microsoft Entra ID (Azure AD), Microsoft 365, "
-    "Exchange Admin, Group Policy, Virtualization, Google Admin",
+    "Exchange Admin, Group Policy, Virtualization, Google Admin, Azure (Virtual Machines), Linux (Ubuntu), SSH, cron, "
+    "Git/GitHub",
     "<b>Networking &amp; Infrastructure:</b> Fortinet, Sophos Firewall, OPNsense, SonicWall, Cisco IOS, UniFi AP, "
     "VLANs, VPNs, DNS, DHCP, TCP/IP",
     "<b>RMM, Ticketing &amp; Documentation:</b> Datto RMM, Kaseya Autotask, Auvik, Zabbix, ITGlue, Freshdesk",
     "<b>Security &amp; Endpoint Protection:</b> Access Control, Vulnerability Analysis, RocketCyber, Sophos, "
-    "Sentinel, Endpoint Lifecycle",
-    "<b>AI &amp; Automation:</b> Claude (most used), Claude Code, Gemini, Copilot, Merlin AI, Perplexity, Make, PowerShell, "
+    "Endpoint Lifecycle",
+    "<b>AI &amp; Automation:</b> Claude (most used), Claude Code, Gemini, Copilot, Merlin AI, Perplexity, PowerShell, "
     "Shell/Batch Scripting, Python",
 ])
 
@@ -88,6 +91,7 @@ story += job("Support Analyst I (Tier 1)",
              "<b>Premium Care Solutions Philippines Inc.</b> (Client: Klik Solutions LLC) | Roxas City · Remote",
              "February 2026 – Present", [
     "Closed more than 1,700 tickets since February 2026 across multiple MSP client environments.",
+    "Resolved critical incidents independently while keeping a 99% close rate.",
     "Serve as first point of contact for MSP clients, handling inbound calls, emails, and voicemails and triaging "
     "incidents and service requests in Autotask PSA.",
     "Troubleshoot and resolve Tier 1 issues on first contact using remote support tools and Datto RMM, covering "
@@ -119,6 +123,8 @@ story += job("IT Support Specialist",
              "April 2022 – September 2024", [
     "Supported Windows Servers, Active Directory/Azure AD, Fortinet firewalls, and Cisco routing and switching for a "
     "large-scale BPO operation, working alongside the network engineers and assisting them on projects.",
+    "Set up the network for an office migration, including a self-hosted UniFi controller and access points, plus "
+    "cable tracing and labelling.",
     "Supported over 200 monthly infrastructure and user requests via Freshdesk, maintaining 90% SLA compliance.",
     "As one of the tenured members of the team, trained teammates on the site's infrastructure.",
     "Led IT asset procurement and vendor negotiations to reduce infrastructure costs.",
@@ -129,7 +135,7 @@ story += job("Career break", "Family care during the pandemic", "March 2021 – 
 story += job("IT Admin / Support",
              "<b>World Source Pettigrew Philippines Inc.</b> | General Luna Street, Iloilo City",
              "December 2019 – February 2021", [
-    "Architected and maintained Windows Terminal Servers, Active Directory, and physical security (CCTV) systems.",
+    "Built and maintained Windows Terminal Servers, Active Directory, and physical security (CCTV) systems.",
     "Configured and maintained SonicWall firewalls and enforced security compliance across the local network.",
     "Monitored newly deployed Windows server environments through regular health checks and configuration tuning.",
 ])
@@ -139,12 +145,14 @@ story += job("IT Intern", "<b>PLDT Site Office – La Paz Branch</b> | Iloilo Ci
 ])
 
 story += section("Projects")
-story += [Paragraph("Daily IT news briefing and weekly jobs roundup", S["job"]),
-          Paragraph("Personal automation &nbsp;|&nbsp; Make, Gemini, Claude, Gmail", S["meta"])]
+story += [Paragraph("Self-hosted AI agent on Azure", S["job"]),
+          Paragraph("Personal project &nbsp;|&nbsp; Azure VM (Ubuntu), Linux, SSH, cron, Telegram API, GitHub", S["meta"])]
 story += bullets([
-    "Built a Make scenario that reads IT news feeds, has Gemini summarize them, and emails the briefing to my Gmail "
-    "every morning.",
-    "Set up a scheduled Claude task that searches new job listings each week and sends me the best matches.",
+    "Deployed and hardened an Ubuntu VM on Azure to run Hermes Agent, an open-source AI agent, connected to Claude "
+    "and a Telegram bot.",
+    "Tuned the low-RAM VM (zram, swap) and automated a daily IT news briefing and a weekly job-market roundup as "
+    "scheduled jobs.",
+    "Backed up the agent's configuration to a private GitHub repo.",
 ])
 
 story += section("Certifications &amp; Training")
@@ -182,7 +190,7 @@ story += [Paragraph("Bachelor of Science in Information Technology", S["job"]),
           Paragraph("University of San Agustin, Iloilo &nbsp;|&nbsp; 2014 – 2018", S["meta"])]
 
 SimpleDocTemplate(
-    OUTPUT, pagesize=A4, leftMargin=19 * mm, rightMargin=19 * mm, topMargin=16 * mm, bottomMargin=15 * mm,
+    OUTPUT, pagesize=A4, leftMargin=19 * mm, rightMargin=19 * mm, topMargin=14 * mm, bottomMargin=13 * mm,
     title="Gabriel Philip Pariñas — CV", author="Gabriel Philip Pariñas",
     subject="IT Support & Infrastructure",
 ).build(story)
